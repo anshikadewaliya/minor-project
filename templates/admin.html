@@ -26,21 +26,21 @@
                 <h3>Manage FAQs</h3>
                 <p>Add, edit or remove predefined questions and answers</p>
             </a>
-            <div class="action-card">
+            <a href="{{ url_for('admin_users') }}" class="action-card">
                 <i class="fas fa-users"></i>
                 <h3>User Management</h3>
-                <p>View and manage user accounts (Coming Soon)</p>
-            </div>
-            <div class="action-card">
+                <p>View and manage student accounts</p>
+            </a>
+            <a href="{{ url_for('admin_analytics') }}" class="action-card">
                 <i class="fas fa-chart-bar"></i>
                 <h3>Analytics</h3>
-                <p>View usage statistics and common queries (Coming Soon)</p>
-            </div>
-            <div class="action-card">
+                <p>View chatbot usage statistics</p>
+            </a>
+            <a href="{{ url_for('admin_settings') }}" class="action-card">
                 <i class="fas fa-cog"></i>
                 <h3>Settings</h3>
-                <p>Configure system settings and preferences (Coming Soon)</p>
-            </div>
+                <p>Review AI and app configuration status</p>
+            </a>
         </div>
     </div>
 </div>

@@ -1,6 +1,6 @@
 :root {
-    --primary-color: #1a4b8c; /* BBC blue */
-    --secondary-color: #e63946; /* BBC red */
+    --primary-color: #0b6cb0; /* LNCT blue */
+    --secondary-color: #f59e0b; /* LNCT amber */
     --accent-color: #f1faee; /* Light accent */
 }
 
@@ -579,5 +579,81 @@ body {
 @media (min-width: 1024px) {
     .action-grid {
         grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.ai-message .message-content .chat-line,
+.ai-message .message-content .chat-bullet {
+    line-height: 1.55;
+}
+
+.ai-message .message-content .chat-line + .chat-line,
+.ai-message .message-content .chat-bullet + .chat-bullet {
+    margin-top: 0.12rem;
+}
+
+.ai-message .message-content .chat-bullet {
+    padding-left: 0.15rem;
+}
+
+.ai-message .message-content .chat-numbered {
+    margin-top: 0.25rem;
+}
+
+.campus-gallery-message {
+    max-width: 92%;
+}
+
+.campus-gallery {
+    min-width: 360px;
+}
+
+.campus-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+    gap: 0.65rem;
+}
+
+.campus-gallery-card {
+    display: block;
+    overflow: hidden;
+    border-radius: 10px;
+    background: white;
+    color: #333;
+    text-decoration: none;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.12);
+}
+
+.campus-gallery-card img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.campus-gallery-card span {
+    display: block;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.campus-tour-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: #4f5fc7;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .campus-gallery-message,
+    .campus-gallery {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .campus-gallery-grid {
+        grid-template-columns: 1fr;
     }
 }

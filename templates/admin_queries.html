@@ -14,28 +14,30 @@
 
 <div class="admin-container">
     <div class="admin-header">
-        <h1>FAQ Management</h1>
-        <p>Add, edit or remove predefined questions and answers</p>
+        <h1>LNCT Knowledge Base</h1>
+        <p>Manage verified LNCT facts used as context by the AI chatbot. One entry can power answers to many differently-worded student questions.</p>
+        <p style="font-size:0.85rem; opacity:0.8; margin-top:0.5rem;">⚠️ The chatbot uses AI (OpenAI) as its primary intelligence. Entries here are injected as verified LNCT context — you do NOT need to add every possible question.</p>
     </div>
     
     <div class="queries-management">
         <div class="add-query-form">
-            <h3>Add New FAQ</h3>
+            <h3>Add Verified LNCT Fact</h3>
+            <p style="font-size:0.85rem; color:#666; margin-bottom:1rem;">Add a verified LNCT-specific fact or policy. The AI will use this as trusted context when answering related questions.</p>
             <form id="addFaqForm">
                 <div class="form-group">
-                    <label for="newQuestion">Question</label>
-                    <input type="text" id="newQuestion" required>
+                    <label for="newQuestion">Topic / Key Question</label>
+                    <input type="text" id="newQuestion" placeholder="e.g. What is the LNCT admission helpline?" required>
                 </div>
                 <div class="form-group">
-                    <label for="newAnswer">Answer</label>
-                    <textarea id="newAnswer" rows="4" required></textarea>
+                    <label for="newAnswer">Verified Information</label>
+                    <textarea id="newAnswer" rows="4" placeholder="e.g. The LNCT admission helpline is 7440777111. Additional numbers: 0755-6185350 and 0755-6685400. Email: admission@lnct.ac.in" required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Add FAQ</button>
+                <button type="submit" class="btn btn-primary">Add to Knowledge Base</button>
             </form>
         </div>
         
         <div class="queries-list">
-            <h3>Existing FAQs</h3>
+            <h3>Existing Verified Facts</h3>
             <div class="faq-list">
                 {% for faq in faqs %}
                 <div class="faq-item" data-id="{{ faq[0] }}">

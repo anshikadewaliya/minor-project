@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>College Enquiry Admin Panel</span>
+    </div>
+    <div class="nav-items">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Analytics Dashboard</h1>
+        <p>Overview of system activity, users, and chatbot usage.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="label">Total Users</span>
+            <strong>{{ stats.total_users }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="label">Students</span>
+            <strong>{{ stats.total_students }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="label">Admins</span>
+            <strong>{{ stats.total_admins }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="label">Faq Entries</span>
+            <strong>{{ stats.total_faqs }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="label">Total Messages</span>
+            <strong>{{ stats.total_messages }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="label">User Messages</span>
+            <strong>{{ stats.user_messages }}</strong>
+        </div>
+        <div class="stat-card">
+            <span class="label">AI Messages</span>
+            <strong>{{ stats.ai_messages }}</strong>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1.25rem;
+        margin-top: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.4rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+    .label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    .stat-card strong {
+        font-size: 2rem;
+        color: #2d2d2d;
+    }
+</style>
+{% endblock %}

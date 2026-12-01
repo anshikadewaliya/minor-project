@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>College Enquiry Admin Panel</span>
+    </div>
+    <div class="nav-items">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>System Settings</h1>
+        <p>Review current app and AI configuration status.</p>
+    </div>
+
+    <div class="settings-card">
+        <div class="setting-row">
+            <span>Application Name</span>
+            <strong>{{ settings.app_name }}</strong>
+        </div>
+        <div class="setting-row">
+            <span>Database</span>
+            <strong>{{ settings.database }}</strong>
+        </div>
+        <div class="setting-row">
+            <span>Debug Mode</span>
+            <strong>{{ 'Enabled' if settings.debug_mode else 'Disabled' }}</strong>
+        </div>
+        <div class="setting-row">
+            <span>AI Provider</span>
+            <strong>{{ settings.ai_provider }}</strong>
+        </div>
+        <div class="setting-row">
+            <span>OpenAI Status</span>
+            <strong>{{ settings.openai_status }}</strong>
+        </div>
+        <div class="setting-row">
+            <span>Gemini Status</span>
+            <strong>{{ settings.gemini_status }}</strong>
+        </div>
+    </div>
+</div>
+
+<style>
+    .settings-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+    .setting-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #efefef;
+    }
+    .setting-row:last-child {
+        border-bottom: none;
+    }
+    .setting-row span {
+        color: #555;
+    }
+    .setting-row strong {
+        color: #202020;
+    }
+</style>
+{% endblock %}

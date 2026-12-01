@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>College Enquiry Admin Panel</span>
+    </div>
+    <div class="nav-items">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>User Management</h1>
+        <p>Review registered users and remove student accounts if needed.</p>
+    </div>
+
+    <div class="panel-box">
+        <h3>Registered Users</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user[0] }}</td>
+                    <td>{{ user[1] }}</td>
+                    <td>{{ user[2] }}</td>
+                    <td>{{ 'Admin' if user[3] else 'Student' }}</td>
+                    <td>
+                        {% if not user[3] %}
+                        <button class="btn-delete-user" data-user-id="{{ user[0] }}">Delete</button>
+                        {% else %}
+                        <span class="badge locked">Protected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .panel-box {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        margin-top: 1.5rem;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    .data-table th, .data-table td {
+        border-bottom: 1px solid #e7e7e7;
+        padding: 0.9rem 0.7rem;
+        text-align: left;
+    }
+    .data-table th {
+        background: #f5f7ff;
+    }
+    .btn-delete-user {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 0.5rem 0.8rem;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    .badge {
+        display: inline-block;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .locked {
+        background: #e8f4ff;
+        color: #1e5ea8;
+    }
+</style>
+
+<script>
+    document.querySelectorAll('.btn-delete-user').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const userId = this.dataset.userId;
+            if (!confirm('Delete this user?')) return;
+
+            fetch(`/admin/delete_user/${userId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(data.message);
+                    window.location.reload();
+                } else {
+                    alert(data.message || 'Unable to delete user.');
+                }
+            })
+            .catch(() => alert('Something went wrong while deleting the user.'));
+        });
+    });
+</script>
+{% endblock %}

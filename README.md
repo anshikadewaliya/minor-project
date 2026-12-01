@@ -1,175 +1,138 @@
-# College-Enquiry-Chatbot
+# LNCT Bhopal Smart College Helpdesk
 
-🎓 BBC College Enquiry Chatbot
-A fully responsive, AI-powered chatbot for BBC College that provides instant responses to student enquiries about admissions, courses, facilities, and more. Built with Python Flask, OpenAI integration, and modern web technologies.
+This project is a Flask-based college enquiry chatbot for Lakshmi Narain College of Technology (LNCT), Bhopal. It allows students to register, log in, ask questions through a dashboard, and get answers about admissions, courses, fees, scholarships, and general college information.
 
-https://img.shields.io/badge/Python-3.8%252B-blue
-https://img.shields.io/badge/Flask-2.3.3-green
-https://img.shields.io/badge/OpenAI-GPT--3.5-orange
-https://img.shields.io/badge/SQLite-Database-lightgrey
-https://img.shields.io/badge/Design-Responsive-blueviolet
+The system supports AI-powered responses through OpenAI or Gemini, with a fallback rule-based response system when external APIs are not available.
 
-🌟 Features
-🤖 AI-Powered Responses: Integrated with OpenAI GPT for intelligent conversation
+## About the Project
 
-🎨 Modern UI: Responsive design with animations and transitions
+- College: Lakshmi Narain College of Technology (LNCT), Bhopal
+- Location: Bhopal, Madhya Pradesh, India
+- Affiliation: Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal
+- Official Website: https://lnct.ac.in/
 
-🔐 User Authentication: Secure login/registration system
+## Features
 
-👨‍💼 Admin Panel: Manage FAQs and chatbot knowledge base
+- Student registration and login system
+- User dashboard with quick-action cards
+- Separate chat panels for:
+  - Admission Info
+  - Courses
+  - Fee Structure
+  - Scholarships
+- Clear chat action to reset user conversations
+- AI chatbot support for college and academic queries
+- FAQ management for admin
+- SQLite database for users, chat history, and FAQs
+- OpenAI/Gemini API integration with fallback responses
+- Admin panel for managing verified FAQ data
 
-💬 Real-time Chat: Interactive chat interface with typing indicators
+## Tech Stack
 
-📱 Mobile-Friendly: Works perfectly on all devices
+- Python
+- Flask
+- SQLite
+- HTML, CSS, JavaScript
+- OpenAI API / Gemini API
+- Python-dotenv
 
-🎯 BBC College Specific: Customized for https://bbc.edu.in/
+## Project Structure
 
-🛠️ Technology Stack
-Backend: Python Flask, SQLite
+- app.py – main Flask application and chatbot logic
+- database.py – database initialization and CRUD functions
+- config.py – app configuration and environment settings
+- static/css/style.css – styling for the app
+- static/js/script.js – frontend interactivity and chat logic
+- templates/ – HTML pages for login, dashboard, chat, and admin views
+- college_chatbot.db – SQLite database file created at runtime
 
-Frontend: HTML5, CSS3 (Flexbox & Grid), JavaScript
+## Prerequisites
 
-AI Integration: OpenAI GPT-3.5-turbo
+- Python 3.9+
+- pip
+- Internet access for AI API usage if enabled
 
-Database: SQLite with custom ORM
+## Setup Instructions
 
-Authentication: Session-based user management
+1. Open a terminal in the project folder.
+2. Create a virtual environment:
 
-Styling: Custom CSS with animations and transitions
+   python -m venv .venv
 
-🚀 Quick Start
-Prerequisites
-Python 3.8+
+3. Activate the virtual environment:
 
-OpenAI API key
+   Windows:
+   .venv\Scripts\activate
 
-Installation
-Clone the repository
+   Linux/macOS:
+   source .venv/bin/activate
 
-bash
-git clone https://github.com/your-username/bbc-college-chatbot.git
-cd bbc-college-chatbot
-Install dependencies
+4. Install dependencies:
 
-bash
-pip install -r requirements.txt
-Set up environment variables
+   pip install -r requirements.txt
 
-bash
-# Create .env file
-SECRET_KEY=your-super-secret-key
-OPENAI_API_KEY=your-openai-api-key
-Run the application
+5. Create a .env file in the project root if you want to enable AI responses.
 
-bash
-python app.py
-Access the application
-Open your browser and navigate to http://localhost:5000
+6. Add your API key(s):
 
-Default Admin Login
-Username: admin
+   OPENAI_API_KEY=your_openai_key
+   or
+   GEMINI_API_KEY=your_gemini_key
 
-Password: admin123
+7. Run the app:
 
-📁 Project Structure
+   python app.py
 
-bbc-college-chatbot/
-├── app.py                 # Main Flask application
-├── database.py           # Database operations
-├── config.py            # Configuration settings
-├── requirements.txt     # Python dependencies
-├── .env                # Environment variables
-├── static/
-│   ├── css/
-│   │   └── style.css   # Custom styles with animations
-│   └── js/
-│       └── script.js   # Frontend functionality
-└── templates/
-    ├── base.html       # Base template
-    ├── index.html      # Landing page
-    ├── login.html      # Login page
-    ├── register.html   # Registration page
-    ├── dashboard.html  # User dashboard
-    ├── chat.html       # Chat interface
-    ├── admin.html      # Admin dashboard
-    └── admin_queries.html # FAQ management
+8. Open the browser at:
 
+   http://localhost:5000
 
-🎨 Key Features in Detail
-AI Integration
-Hybrid response system (OpenAI + custom knowledge base)
+## Default Admin Credentials
 
-Fallback mechanism for offline functionality
+- Username: admin
+- Password: admin123
 
-BBC College-specific training data
+## User Flow
 
-User Experience
-Smooth animations and transitions
+1. Register a new student account.
+2. Log in with your credentials.
+3. Open the dashboard.
+4. Choose a section such as courses, admission, fees, or scholarships.
+5. Ask questions in that specific chat panel.
+6. Use the Clear all chats button to reset chat history when needed.
 
-Responsive grid-based layout
+## Admin Features
 
-Interactive chat interface with typing indicators
+The admin account can:
 
-Quick action buttons for common queries
+- log in to the admin dashboard
+- view FAQ entries
+- add new FAQ questions and answers
+- edit existing FAQ records
+- delete FAQ records
 
-Admin Capabilities
-Add/edit/delete FAQs
+## Chatbot Behavior
 
-Manage chatbot knowledge base
+The chatbot checks for direct FAQ matches first and then uses the configured AI API to generate a response. If no API key is available, the app falls back to predefined rule-based responses for common LNCT-related questions.
 
-Monitor user interactions
+## Important Notes
 
-Security Features
-Session-based authentication
+- For time-sensitive information such as fee changes, hostel fees, admission deadlines, and placement statistics, always verify with the official LNCT website or admission office.
+- The project uses SQLite for local development and is suitable for academic/demo use.
 
-Secure password handling
+## Contact Information
 
-Admin privilege system
+- Admission Helpline: 7440777111
+- Admission Phone: 0755-6185350
+- Additional Admission Phone: 0755-6685400
+- Admission Email: admission@lnct.ac.in
+- General Contact: 0755-6185300
+- General Email: info@lnct.ac.in
+- Placement Phone: 9826062730
+- Placement Contact: 0755-6185341
+- Placement Email: jobs@lnct.ac.in
+- Official Website: https://lnct.ac.in/
 
-🔧 Customization
-Adding New Responses
-Edit the get_fallback_response() function in app.py to add new question-answer pairs:
+## License
 
-'new_topic': {
-    'triggers': ['keyword1', 'keyword2', 'keyword3'],
-    'response': "Your response here"
-}
-
-Modifying Styling
-Edit static/css/style.css to customize colors, animations, and layout:
-
-:root {
-    --primary-color: #your-color;
-    --secondary-color: #your-color;
-}
-
-Database Management
-Admin users can manage FAQs directly through the web interface at /admin/queries
-
-🤝 Contributing
-We welcome contributions! Please feel free to submit a Pull Request.
-
-Fork the project
-
-Create your feature branch (git checkout -b feature/AmazingFeature)
-
-Commit your changes (git commit -m 'Add some AmazingFeature')
-
-Push to the branch (git push origin feature/AmazingFeature)
-
-Open a Pull Request
-
-📄 License
-This project is licensed under the MIT License - see the LICENSE.md file for details.
-
-🙏 Acknowledgments
-OpenAI for the GPT API
-
-Flask community for the excellent web framework
-
-Font Awesome for icons
-
-Google Fonts for the Poppins typeface
-
-📞 Support
-If you have any questions or need help with setup, please open an issue or contact us at branjitha15120032gmail.com .
+This project is intended for academic and college project use.

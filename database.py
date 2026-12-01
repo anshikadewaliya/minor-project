@@ -38,22 +38,26 @@ def init_db():
     admin = c.fetchone()
     if not admin:
         c.execute("INSERT INTO users (username, email, password, is_admin) VALUES (?, ?, ?, ?)",
-                 ('admin', 'admin@bbc.edu.in', 'admin123', True))
-    
-    # Add BBC College sample FAQs
+                 ('admin', 'admin@lnct.ac.in', 'admin123', True))
+
+    # Add LNCT Bhopal sample FAQs
     c.execute("SELECT COUNT(*) FROM faqs")
     if c.fetchone()[0] == 0:
         sample_faqs = [
-            ("What programs does BBC College offer?", "BBC College offers various undergraduate and postgraduate programs including BBA (Bachelor of Business Administration), BCA (Bachelor of Computer Applications), MBA (Master of Business Administration), and other specialized courses."),
-            ("How can I apply for admission to BBC College?", "You can apply for admission to BBC College by filling out the application form available on our website https://bbc.edu.in/ or by visiting our admission office. You'll need to submit academic transcripts, identification documents, and other required materials."),
-            ("What is the fee structure at BBC College?", "The fee structure varies by program at BBC College. For detailed information about tuition fees and payment schedules, please contact our admission office at +91-XXXXXXXXXX or visit our campus."),
-            ("Does BBC College provide hostel facilities?", "Yes, BBC College provides hostel accommodation for outstation students. Our hostels are well-maintained with necessary amenities to ensure a comfortable stay for students."),
-            ("What placement opportunities are available at BBC College?", "BBC College has a dedicated placement cell that works with various industries to provide placement opportunities. We have a good track record of placements and also organize training programs to prepare students for their careers."),
-            ("What are the facilities available at BBC College?", "BBC College provides excellent facilities including a well-equipped library, modern computer labs, science laboratories, sports facilities, cafeteria, and hostel accommodation for students."),
-            ("How can I contact BBC College?", "You can contact BBC College at:\nPhone: +91-XXXXXXXXXX\nEmail: info@bbc.edu.in\nAddress: BBC Educational Campus, [City/Area], [State], India\nWebsite: https://bbc.edu.in/"),
-            ("What is the vision of BBC College?", "BBC College is committed to providing quality education and focuses on holistic development of students through academic excellence, extracurricular activities, and value-based education."),
-            ("Are there scholarships available at BBC College?", "Yes, BBC College offers various scholarship programs for deserving students. Please contact our admission office for detailed information about scholarship opportunities and eligibility criteria."),
-            ("What are the college timings at BBC College?", "The college timing is typically from 9:00 AM to 4:00 PM, Monday to Friday. However, specific timings may vary for different programs. The administrative office is open from 9:00 AM to 5:00 PM on working days.")
+            ("What is the full name of LNCT?", "LNCT stands for Lakshmi Narain College of Technology, Bhopal."),
+            ("Where is LNCT located?", "LNCT Bhopal is located at LNCT Campus, Kalchuri Nagar, P.O. Kolua, Raisen Road, Bhopal, Madhya Pradesh - 462022."),
+            ("Which university is LNCT affiliated with?", "LNCT Bhopal is affiliated with Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal."),
+            ("Which branches are available at LNCT?", "LNCT offers engineering programs including Computer Science and Engineering, Information Technology, Electronics and Communication Engineering, Electrical and Electronics Engineering, Electrical Engineering, Mechanical Engineering, Electronics and Instrumentation Engineering, Chemical Engineering, and Civil Engineering."),
+            ("Does LNCT have CSE?", "Yes. Computer Science and Engineering (CSE) is one of the engineering programs at LNCT Bhopal."),
+            ("Does LNCT have Information Technology?", "Yes. Information Technology (IT) is one of the engineering programs at LNCT Bhopal."),
+            ("Does LNCT have ECE?", "Yes. Electronics and Communication Engineering is one of the engineering programs listed by LNCT."),
+            ("Does LNCT provide hostel facilities?", "Yes. LNCT provides hostel facilities. For current hostel availability, fees, and rules, students should contact the college administration."),
+            ("Does LNCT have a placement cell?", "Yes. LNCT has a Training and Placement Cell."),
+            ("How can I contact the LNCT placement cell?", "The LNCT Training and Placement Cell can be contacted at 9826062730 or 0755-6185341. The placement email is jobs@lnct.ac.in."),
+            ("What is the LNCT admission helpline?", "The LNCT admission helpline is 7440777111."),
+            ("What is the LNCT address?", "LNCT Campus, Kalchuri Nagar, P.O. Kolua, Raisen Road, Bhopal, Madhya Pradesh - 462022."),
+            ("What facilities are available at LNCT?", "LNCT provides facilities including classrooms, laboratories, library and digital library, Wi-Fi, hostel, mess, canteen, transportation, sports facilities, auditorium, and healthcare facilities."),
+            ("What is the official website of LNCT?", "The official LNCT website is https://lnct.ac.in/")
         ]
         c.executemany("INSERT INTO faqs (question, answer) VALUES (?, ?)", sample_faqs)
     
@@ -95,6 +99,48 @@ def get_chat_history(user_id):
     history = c.fetchall()
     conn.close()
     return history
+
+
+def clear_chat_history(user_id):
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("DELETE FROM chat_history WHERE user_id=?", (user_id,))
+    conn.commit()
+    conn.close()
+
+
+def get_users():
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("SELECT id, username, email, is_admin FROM users ORDER BY id")
+    users = c.fetchall()
+    conn.close()
+    return users
+
+
+def delete_user(user_id):
+    conn = get_db_connection()
+    c = conn.cursor()
+    c.execute("DELETE FROM users WHERE id=? AND is_admin=0", (user_id,))
+    conn.commit()
+    conn.close()
+
+
+def get_chat_stats():
+    conn = get_db_connection()
+    c = conn.cursor()
+    stats = {
+        'total_users': c.execute("SELECT COUNT(*) FROM users").fetchone()[0],
+        'total_students': c.execute("SELECT COUNT(*) FROM users WHERE is_admin = 0").fetchone()[0],
+        'total_admins': c.execute("SELECT COUNT(*) FROM users WHERE is_admin = 1").fetchone()[0],
+        'total_messages': c.execute("SELECT COUNT(*) FROM chat_history").fetchone()[0],
+        'user_messages': c.execute("SELECT COUNT(*) FROM chat_history WHERE sender = 'user'").fetchone()[0],
+        'ai_messages': c.execute("SELECT COUNT(*) FROM chat_history WHERE sender = 'ai'").fetchone()[0],
+        'total_faqs': c.execute("SELECT COUNT(*) FROM faqs").fetchone()[0],
+    }
+    conn.close()
+    return stats
+
 
 def add_faq(question, answer):
     conn = get_db_connection()
