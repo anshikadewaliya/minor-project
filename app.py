@@ -9,9 +9,18 @@ from openai import OpenAI, RateLimitError, APITimeoutError, AuthenticationError,
 import requests
 from config import Config
 import os
+import secrets
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+
+def ensure_guest_session():
+    if 'user_id' not in session:
+        session['user_id'] = -secrets.randbelow(2**62 - 1) - 1
+        session['username'] = 'Guest'
+        session['is_admin'] = False
+
 
 # Exception classes for LLM error handling
 class LLMError(Exception):
@@ -601,108 +610,209 @@ def get_fallback_response(message):
 
 @app.route('/')
 def index():
-    if 'user_id' in session:
-        if session.get('is_admin'):
-            return redirect(url_for('admin_dashboard'))
-        else:
-            return redirect(url_for('dashboard'))
+    if session.get('is_admin'):
+        return redirect(url_for('admin_dashboard'))
+    if session.get('user_id') is not None and session['user_id'] >= 0:
+        return redirect(url_for('dashboard'))
     return render_template('index.html')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
+    if session.get('is_admin'):
+        return redirect(url_for('admin_dashboard'))
+    if session.get('user_id') is not None and session['user_id'] >= 0:
+        return redirect(url_for('dashboard'))
+
     if request.method == 'POST':
-        username = request.form['username']
-        email = request.form['email']
-        password = request.form['password']
-        
-        # Add user to database
+        username = request.form.get('username', '').strip()
+        email = request.form.get('email', '').strip()
+        password = request.form.get('password', '')
+        if not username or not email or not password:
+            return render_template('register.html', error='Please complete all fields.')
         if add_user(username, email, password):
             return redirect(url_for('login'))
-        else:
-            return render_template('register.html', error="Username or email already exists")
-    
+        return render_template(
+            'register.html',
+            error='That username or email is already registered. Please try another.'
+        )
+
     return render_template('register.html')
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    if session.get('is_admin'):
+        return redirect(url_for('admin_dashboard'))
+    if session.get('user_id') is not None and session['user_id'] >= 0:
+        return redirect(url_for('dashboard'))
+
     if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
         
         user = get_user(username)
-        if user and user[3] == password:  # In real applications, use password hashing!
+        if user and user[3] == password:
+            session.clear()
             session['user_id'] = user[0]
             session['username'] = user[1]
-            session['is_admin'] = user[4] == 1  # Check if user is admin
-            
+            session['is_admin'] = user[4] == 1
             if session['is_admin']:
                 return redirect(url_for('admin_dashboard'))
-            else:
-                return redirect(url_for('dashboard'))
-        else:
-            return render_template('login.html', error="Invalid credentials")
+            return redirect(url_for('dashboard'))
+
+        return render_template('login.html', error="Invalid username or password.")
     
     return render_template('login.html')
 
 @app.route('/dashboard')
 def dashboard():
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
     if session.get('is_admin'):
         return redirect(url_for('admin_dashboard'))
-    
-    return render_template('dashboard.html', username=session['username'])
+    ensure_guest_session()
+    return render_template(
+        'dashboard.html',
+        username=session['username'],
+        is_guest=session['user_id'] < 0,
+        chat_scope=session['user_id']
+    )
 
 
 @app.route('/clear_chat_history', methods=['POST'])
 def clear_chat_history_route():
-    if 'user_id' not in session:
-        return jsonify({'status': 'error', 'message': 'Not logged in'})
-
+    ensure_guest_session()
     clear_chat_history(session['user_id'])
     return jsonify({'status': 'success', 'message': 'All chats cleared successfully.'})
 
 
 @app.route('/chat')
 def chat():
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
     if session.get('is_admin'):
         return redirect(url_for('admin_dashboard'))
-    
+    ensure_guest_session()
     chat_history = get_chat_history(session['user_id'])
-    return render_template('chat.html', username=session['username'], chat_history=chat_history)
+    return render_template(
+        'chat.html',
+        username=session['username'],
+        chat_history=chat_history,
+        is_guest=session['user_id'] < 0,
+        chat_scope=session['user_id']
+    )
 
 @app.route('/send_message', methods=['POST'])
 def send_message():
-    if 'user_id' not in session:
-        return jsonify({'status': 'error', 'message': 'Not logged in'})
-    
-    user_message = request.json['message']
-    ai_response = get_ai_response(user_message, session['user_id'])
-    media_response = get_campus_media(user_message)
+    ensure_guest_session()
 
-    if media_response:
-        if media_response.get('category') == 'instagram':
-            ai_response = (
-                "The official LNCT Group Instagram ID is **@lnctgroupofcolleges**. "
-                "You can open the profile for the latest campus photos, events, and announcements."
+    payload = request.get_json(silent=True)
+    if payload is None:
+        return jsonify({
+            'status': 'error',
+            'code': 'invalid_request',
+            'message': 'Invalid request. Please send your question again.'
+        }), 400
+
+    user_message = str(payload.get('message', '')).strip()
+    if not user_message:
+        return jsonify({
+            'status': 'error',
+            'code': 'empty_query',
+            'message': 'Please enter a question before sending.'
+        }), 400
+
+    try:
+        ai_response = get_ai_response(user_message, session['user_id'])
+        media_response = get_campus_media(user_message)
+
+        if media_response:
+            if media_response.get('category') == 'instagram':
+                ai_response = (
+                    "The official LNCT Group Instagram ID is **@lnctgroupofcolleges**. "
+                    "You can open the profile for the latest campus photos, events, and announcements."
+                )
+            else:
+                ai_response = (
+                    "Here are official LNCT campus views. You can also explore the "
+                    "interactive 360-degree virtual tour."
+                )
+
+        add_chat_message(session['user_id'], 'user', user_message)
+        add_chat_message(session['user_id'], 'ai', ai_response)
+
+        return jsonify({
+            'status': 'success',
+            'response': ai_response,
+            'media': media_response
+        })
+    except Exception as error:
+        print(f"Chat request error: {error}")
+        return jsonify({
+            'status': 'error',
+            'code': 'service_error',
+            'message': (
+                'The chatbot is temporarily unavailable. '
+                'Please check your internet connection and try again.'
             )
-        else:
-            ai_response = (
-                "Here are official LNCT campus views. You can also explore the "
-                "interactive 360-degree virtual tour."
-            )
-    
-    # Save messages to database
-    add_chat_message(session['user_id'], 'user', user_message)
-    add_chat_message(session['user_id'], 'ai', ai_response)
-    
-    return jsonify({
-        'status': 'success',
-        'response': ai_response,
-        'media': media_response
-    })
+        }), 503
+
+
+@app.route('/upload_document', methods=['POST'])
+def upload_document():
+    ensure_guest_session()
+
+    uploaded_file = request.files.get('document')
+    if not uploaded_file or not uploaded_file.filename:
+        return jsonify({
+            'status': 'error',
+            'code': 'missing_document',
+            'message': 'Please select a document to upload.'
+        }), 400
+
+    allowed_extension = '.txt'
+    if not uploaded_file.filename.lower().endswith(allowed_extension):
+        return jsonify({
+            'status': 'error',
+            'code': 'unsupported_document',
+            'message': 'Unsupported document format. Please upload a .txt text file.'
+        }), 415
+
+    try:
+        content = uploaded_file.read(100001)
+        if len(content) > 100000:
+            return jsonify({
+                'status': 'error',
+                'code': 'document_too_large',
+                'message': 'The document is too large. Please upload a text file smaller than 100 KB.'
+            }), 413
+
+        text = content.decode('utf-8')
+        if not text.strip():
+            return jsonify({
+                'status': 'error',
+                'code': 'empty_document',
+                'message': 'The uploaded document is empty. Please choose a document containing text.'
+            }), 400
+
+        add_chat_message(
+            session['user_id'],
+            'ai',
+            f'Document "{uploaded_file.filename}" was uploaded successfully.'
+        )
+        return jsonify({
+            'status': 'success',
+            'filename': uploaded_file.filename,
+            'text': text[:10000]
+        })
+    except UnicodeDecodeError:
+        return jsonify({
+            'status': 'error',
+            'code': 'unsupported_document',
+            'message': 'Unsupported document content. Please upload a UTF-8 encoded .txt file.'
+        }), 415
+    except Exception as error:
+        print(f"Document upload error: {error}")
+        return jsonify({
+            'status': 'error',
+            'code': 'service_error',
+            'message': 'The document could not be processed. Please try again.'
+        }), 503
 
 @app.route('/admin')
 def admin_dashboard():
@@ -915,11 +1025,9 @@ def get_campus_media(message):
 
 @app.route('/media')
 def media():
-    if 'user_id' not in session:
-        return redirect(url_for('login'))
     if session.get('is_admin'):
         return redirect(url_for('admin_dashboard'))
-    
+    ensure_guest_session()
     return render_template('media.html', username=session['username'])
 
 if __name__ == '__main__':

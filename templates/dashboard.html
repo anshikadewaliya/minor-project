@@ -7,13 +7,18 @@
         <span>LNCT Bhopal Smart Helpdesk</span>
     </div>
     <div class="nav-items">
-        <span>Welcome, {{ username }}</span>
+        <span>Using the helpdesk as {{ username }}</span>
         <a href="{{ url_for('chat') }}" class="btn btn-primary">Chat Now</a>
-        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+        {% if is_guest %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Register</a>
+        {% else %}
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+        {% endif %}
     </div>
 </nav>
 
-<div class="dashboard-container">
+<div class="dashboard-container" data-chat-scope="{{ chat_scope }}">
     <div class="dashboard-header">
         <h1>Welcome to Your Dashboard</h1>
         <p>How can we assist you today?</p>
@@ -22,7 +27,7 @@
     <div class="quick-actions">
         <div class="quick-actions-header">
             <h2>Quick Actions</h2>
-            <button id="clearAllChatsBtn" class="btn btn-danger">Clear all chats</button>
+            <button id="clearAllChatsBtn" class="btn btn-danger">Delete my chat history</button>
         </div>
         <div class="action-grid">
             <div class="action-card" data-question="admission">

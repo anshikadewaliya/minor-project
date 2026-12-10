@@ -1,6 +1,6 @@
 # LNCT Bhopal Smart College Helpdesk
 
-This project is a Flask-based college enquiry chatbot for Lakshmi Narain College of Technology (LNCT), Bhopal. It allows students to register, log in, ask questions through a dashboard, and get answers about admissions, courses, fees, scholarships, and general college information.
+This project is a Flask-based college enquiry chatbot for Lakshmi Narain College of Technology (LNCT), Bhopal. Students can use the helpdesk as a guest or optionally register and log in to keep their chat history associated with their account. Administrators sign in separately to manage FAQs.
 
 The system supports AI-powered responses through OpenAI or Gemini, with a fallback rule-based response system when external APIs are not available.
 
@@ -13,7 +13,8 @@ The system supports AI-powered responses through OpenAI or Gemini, with a fallba
 
 ## Features
 
-- Student registration and login system
+- Guest access or optional student registration and login
+- User-specific chat history with a delete-my-history option
 - User dashboard with quick-action cards
 - Separate chat panels for:
   - Admission Info
@@ -94,16 +95,14 @@ The system supports AI-powered responses through OpenAI or Gemini, with a fallba
 
 ## User Flow
 
-1. Register a new student account.
-2. Log in with your credentials.
-3. Open the dashboard.
-4. Choose a section such as courses, admission, fees, or scholarships.
-5. Ask questions in that specific chat panel.
-6. Use the Clear all chats button to reset chat history when needed.
+1. Open the app and continue as a guest, or log in/register for an account.
+2. Choose a section such as courses, admission, fees, or scholarships.
+3. Ask questions in that chat panel. Guest history is tied to the browser session; signed-in history is tied to the account.
+4. Use Delete my chat history to delete your own saved chat history.
 
 ## Admin Features
 
-The admin account can:
+Students can use guest access or create an account. Administrators can sign in at `/login` using the default credentials above and:
 
 - log in to the admin dashboard
 - view FAQ entries

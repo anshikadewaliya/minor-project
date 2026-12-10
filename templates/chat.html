@@ -7,9 +7,14 @@
         <span>LNCT Bhopal Smart Helpdesk</span>
     </div>
     <div class="nav-items">
-        <span>Welcome, {{ username }}</span>
+        <span>Using the helpdesk as {{ username }}</span>
         <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
-        <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+        {% if is_guest %}
+            <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-secondary">Register</a>
+        {% else %}
+            <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+        {% endif %}
     </div>
 </nav>
 
@@ -19,7 +24,13 @@
         <p>Ask me about admissions, engineering branches, facilities, placements, and student services.</p>
     </div>
     
-    <div class="chat-messages" id="chatMessages">
+    <div class="chat-messages" id="chatMessages" data-chat-scope="{{ chat_scope }}" aria-live="polite" aria-label="Chat history">
+        {% if not chat_history %}
+            <div class="empty-chat-state">
+                <i class="fas fa-comments"></i>
+                <p>No messages yet. Ask a question to start your conversation.</p>
+            </div>
+        {% endif %}
         {% for message in chat_history %}
             <div class="message {{ 'user-message' if message[0] == 'user' else 'ai-message' }}">
                 <div class="message-content">
@@ -31,7 +42,12 @@
     
     <div class="chat-input">
         <input type="text" id="userInput" placeholder="Type your question here...">
+        <input type="file" id="documentUpload" accept=".txt,text/plain" hidden>
+        <button id="uploadButton" type="button" title="Upload a .txt document"><i class="fas fa-paperclip"></i></button>
         <button id="sendButton"><i class="fas fa-paper-plane"></i></button>
+    </div>
+    <div class="chat-actions">
+        <button id="deleteChatHistoryBtn" class="btn btn-danger" type="button">Delete my chat history</button>
     </div>
 </div>
 {% endblock %}
